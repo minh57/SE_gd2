@@ -1,0 +1,35 @@
+services:
+  proxy:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:${HOST_PORT}:80"
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+  app:
+    build: ./app
+    environment:
+      EXAM_CODE: ${EXAM_CODE}
+      DB_HOST: db
+      DB_USER: ai5
+      DB_NAME: ai5_exam
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ai5
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ai5_exam
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ai5 -d ai5_exam"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  dbdata:

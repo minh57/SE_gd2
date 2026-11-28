@@ -1,0 +1,14 @@
+name: AI5 Assessment CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image for verification
+        run: docker build ./app -t ai5-assessment:${{ github.sha }}
+# TODO (candidate): design safe deploy, dependencies, concurrency,
+# secrets, smoke test, rollback logic; do not paste a real private key.
